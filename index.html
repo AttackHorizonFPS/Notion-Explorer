@@ -222,8 +222,8 @@ const MODELS={
 const EFF={low:.52,medium:1,high:1.48,xhigh:2.12};
 const PLANS={leg:{n:"Legacy Ultra $200 (two monthly pools)",fee:200,x:0},xu:{n:"X Subscription Ultra $200 (weekly pool)",fee:200,x:1},xs:{n:"X Subscription Super $100",fee:100,x:.3},xp:{n:"X Subscription Premium $30",fee:30,x:.08}};
 const opt=(o,sel)=>Object.entries(o).map(([k,m])=>`<option value="${k}"${k==sel?" selected":""}>${m.n||m}</option>`).join("");
-$('cplan').innerHTML=`<div class="row"><label for="plan">Plan</label><select id="plan">${opt(PLANS,'leg')}</select></div>`+
- sl('p1','Grok pool (legacy, $ per month at API rates)',500,6000,100,3000,'usd')+
+$('cplan').innerHTML=`<div class="row"><label for="plan">Plan</label><select id="plan">${opt(PLANS,'xu')}</select></div>`+
+ sl('p1','Grok pool (legacy monthly, or half the X weekly pool × 4.3)',500,6000,100,3000,'usd')+
  sl('p2','Other Models pool (legacy, effective $)',0,400,10,260,'usd')+
  sl('cap','On-demand spend cap ($ per month)',0,1000,10,150,'usd')+`<div class="mut" id="plannote"></div>`;
 $('cmod').innerHTML=`<div class="row"><label for="mm">Main model</label><select id="mm">${opt(MODELS,'sol')}</select><select id="me" aria-label="Effort">${["low","medium","high","xhigh"].map(e=>`<option${e=="medium"?" selected":""}>${e}</option>`).join("")}</select></div>`+
@@ -280,7 +280,7 @@ function year(mod){const keep={};if(mod)for(const k in mod){keep[k]=$(k).value;$
 function sim(){
  document.querySelectorAll('#c input[type=range]').forEach(upd);
  const pl=PLANS[$('plan').value];$('p2').disabled=!!pl.x;
- $('plannote').innerHTML=pl.x?"X Subscription: one weekly Grok pool (set here as about 2× the legacy monthly pool, per the vendor's “at least twice”), no third-party allowance; every non-Grok model bills from prepaid credit from the first request. Switching is permanent.":"Legacy: Grok pool and Other Models reset monthly. When the Grok pool runs out, Grok continues on Other Models, then on-demand (billed in arrears, up to the cap).";
+ $('plannote').innerHTML=pl.x?"X Subscription (your plan): one weekly Grok pool (set here as about 2× the legacy monthly pool, per the vendor's “at least twice”; the real size isn't published, so calibrate below), no third-party allowance; every non-Grok model bills from prepaid credit from the first request, and the monthly additional-usage limit is your cap.":"Legacy: Grok pool and Other Models reset monthly. When the Grok pool runs out, Grok continues on Other Models, then on-demand (billed in arrears, up to the cap).";
  $('cf').disabled=$('cs').disabled=$('cm').value=="none";
  const sem=month(0,true),brk=month(1,true);
  $('cards').innerHTML=card("Semester month",sem,sem.a)+card("Break month",brk,brk.b)+
@@ -323,7 +323,7 @@ function kal(){const P1=v('p1'),c=v('kp')/100*P1/(v('kd')*v('kr'));const g=MODEL
  $('kout').textContent=`≈ ${f2(c)} per Grok run → about ${M.toFixed(1)}M input tokens per run at your cache rate (if the Grok pool is ${fm(P1)})`}
 document.querySelectorAll('#c input,#c select').forEach(el=>el.addEventListener('input',sim));
 $('csrc').innerHTML=`<ul>
-<li><b>Plans and pools:</b> legacy plans keep two monthly pools (Grok and Other Models) with on-demand after them, billed in arrears with a monthly spend limit; the X Subscription has one weekly Grok pool and bills third-party models from prepaid credit; switching is permanent (<a href="https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans" target="_blank" rel="noopener">legacy plans</a>, <a href="https://docs.grok.com/build/agents-window/models-and-pricing" target="_blank" rel="noopener">models and pricing</a>).</li>
+<li><b>Plans and pools:</b> the X Subscription has one weekly Grok pool, shared with Grok, and bills third-party models from prepaid credit with a monthly additional-usage limit; legacy plans (kept as an option in the simulator) have two monthly pools and on-demand billed in arrears (<a href="https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans" target="_blank" rel="noopener">legacy plans</a>, <a href="https://docs.grok.com/build/agents-window/models-and-pricing" target="_blank" rel="noopener">models and pricing</a>).</li>
 <li><b>Prices</b> (per million tokens, input / cache write / cache read / output) from the Grok Build price table, Dec 2026. Flash doubles on Jan 1, 2027 (<a href="https://cloud.google.com/vertex-ai/generative-ai/pricing" target="_blank" rel="noopener">Google</a>); its cache-read rise is assumed.</li>
 <li><b>Grok pool $3,000:</b> unpublished; one Ultra subscriber cites a $3,000 first-party limit on the <a href="https://forum.cursor.com/t/bug-help-other-models-hits-100-while-usage-export-at-published-api-rates-only-reconstructs-65-how-to-reconcile-the-meter/172012" target="_blank" rel="noopener">Grok Build forum</a>. Calibrate with the tool above.</li>
 <li><b>Other Models $260:</b> nominally $400, but users on the same thread saw the meter hit 100% at about $125–260 of usage at published rates, and staff said dollar amounts are no longer published.</li>
