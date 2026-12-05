@@ -5,104 +5,334 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Attack Horizon Bible Explorer</title>
 <style>
-:root{--bg:#f6f7f9;--fg:#1b2430;--mut:#5d6877;--line:#d9dee6;--acc:#1f5fd1;--ok:#13703a;--bad:#b3261e;--card:#ffffff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--fg:#e6e9ee;--mut:#9aa4b2;--line:#2c3440;--acc:#6aa3ff;--ok:#4cc77f;--bad:#ff8a80;--card:#1c222c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14181f;--fg:#e6e9ee;--mut:#9aa4b2;--line:#2c3440;--acc:#6aa3ff;--ok:#4cc77f;--bad:#ff8a80;--card:#1c222c;color-scheme:dark}
+:root{--bg:#f6f7f9;--fg:#1b2430;--mut:#5d6877;--line:#d9dee6;--acc:#1f5fd1;--ok:#13703a;--bad:#b3261e;--card:#ffffff;--s1:#257de0;--s2:#f47230;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--fg:#e6e9ee;--mut:#9aa4b2;--line:#2c3440;--acc:#6aa3ff;--ok:#4cc77f;--bad:#ff8a80;--card:#1c222c;--s1:#338ced;--s2:#e76624;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181f;--fg:#e6e9ee;--mut:#9aa4b2;--line:#2c3440;--acc:#6aa3ff;--ok:#4cc77f;--bad:#ff8a80;--card:#1c222c;--s1:#338ced;--s2:#e76624;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0 auto;background:var(--bg);color:var(--fg);padding:8px;max-width:760px;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0 auto;background:var(--bg);color:var(--fg);padding:8px;max-width:820px;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2{font-size:15px;margin:0 0 4px;text-wrap:balance}
+h3{font-size:13px;margin:10px 0 2px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:4px 10px;border-radius:6px;cursor:pointer}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button[aria-selected=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+button,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:4px 10px;border-radius:6px;cursor:pointer}
+input[type=number]{font:inherit;width:70px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-selected=true],button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .panel{display:none;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card)}
 .panel.on{display:block}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
-.big{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.row label{min-width:220px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:12px}
-.trow{display:grid;grid-template-columns:84px 1fr 78px;gap:8px;align-items:center;margin:3px 0;font-variant-numeric:tabular-nums}
+.trow{display:grid;grid-template-columns:110px 1fr 78px;gap:8px;align-items:center;margin:3px 0;font-variant-numeric:tabular-nums}
 .trow span:last-child{text-align:right}
 .bar{position:relative;height:10px;background:var(--line);border-radius:3px}
-.bar i{position:absolute;top:0;left:0;height:100%;border-radius:3px;background:var(--acc)}
+.bar i{position:absolute;top:0;left:0;height:100%;border-radius:0 4px 4px 0;background:var(--s1)}
 .bar b{position:absolute;top:-3px;width:2px;height:16px;background:var(--bad)}
-details{margin:2px 0 2px 10px;border-left:2px solid var(--line);padding-left:8px;break-inside:avoid}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.row label{min-width:0}}
+.box{border:1px solid var(--line);border-radius:8px;padding:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.card .k{font-size:12px;color:var(--mut)}
+.meter{height:8px;background:var(--line);border-radius:3px;margin:3px 0;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.meter i.over{background:var(--s2)}
+details{margin:6px 0}
 summary{cursor:pointer;font-weight:600}
-#tree{columns:2 260px;column-gap:16px}
-.leaf{margin:1px 0 1px 20px;font-size:13px}
-input[type=text]{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
-.hid{display:none}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{padding:3px 6px;font-size:12px}
+.chips button[data-s="0.5"]{background:color-mix(in srgb,var(--acc) 35%,var(--card))}
+.chips button[data-s="1"]{background:var(--acc);color:var(--bg)}
+.item{display:grid;grid-template-columns:20px 1fr 90px 120px;gap:6px;align-items:center;margin:2px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.item .bar{height:8px}
+.tag{font-size:11px;color:var(--mut)}
+table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+svg text{fill:var(--fg);font-size:11px}
+svg .mt{fill:var(--mut)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;display:none;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:240px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.tor{display:grid;grid-template-columns:150px 1fr;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+.tor .t{position:relative;height:14px}
+.tor .t i{position:absolute;top:2px;height:10px}
+.tor .t .axis{position:absolute;left:50%;top:0;width:1px;height:14px;background:var(--mut)}
 </style>
 </head>
 <body>
 <h1 class="sr">Attack Horizon Bible Explorer</h1>
+<div id="tip" role="status"></div>
 
 <div class="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-p="t">Timeline</button>
-<button role="tab" aria-selected="false" data-p="c">Usage pool</button>
-<button role="tab" aria-selected="false" data-p="l">IFV lane</button>
-<button role="tab" aria-selected="false" data-p="m">Page map</button></div>
+<button role="tab" aria-selected="false" data-p="e">MVP estimator</button>
+<button role="tab" aria-selected="false" data-p="s">Scope vs ceiling</button>
+<button role="tab" aria-selected="false" data-p="c">Spending</button></div>
 
+<!-- TIMELINE -->
 <section class="panel on" id="t"><h2>Version timeline (estimate)</h2>
 <div class="row"><label for="slip">Shift every date by <b id="slipv">0</b> months</label><input id="slip" type="range" min="-8" max="12" step="1" value="0"></div>
-<div class="row"><span>Show:</span><button data-r="mid" aria-selected="true">Central</button><button data-r="lo" aria-selected="false">Earliest</button><button data-r="hi" aria-selected="false">Latest</button></div>
-<div id="tl"></div><div class="mut">Red line = May 2028 hard ceiling. Estimated dates only (updated Dec 2026). Axis starts Oct 2026.</div></section>
+<div class="row"><span>Show:</span><button data-r="mid" aria-pressed="true">Central</button><button data-r="lo" aria-pressed="false">Earliest</button><button data-r="hi" aria-pressed="false">Latest</button></div>
+<div id="tl"></div><div class="mut">Red line = May 2028 hard ceiling. Estimated dates only (updated Dec 2026). Axis starts Oct 2026. The MVP estimator and Scope tabs let you change the assumptions.</div></section>
 
-<section class="panel" id="c"><h2>Usage pool runway</h2>
-<div class="row"><label for="left">Pool left: <b id="leftv">40</b>%</label><input id="left" type="range" min="0" max="100" step="1" value="40"></div>
-<div class="row"><label for="burn">Daily burn: <b id="burnv">4</b>% of the full pool per day</label><input id="burn" type="range" min="0.5" max="15" step="0.5" value="4"></div>
-<div class="row"><label for="dr">Days until reset: <b id="drv">7</b></label><input id="dr" type="range" min="1" max="31" step="1" value="7"></div>
-<div class="big" id="cout"></div><div class="mut">Generic runway check: how long the pool lasts at a daily burn, against the days left until it resets. Set the three sliders from your own dashboard.</div></section>
+<!-- MVP ESTIMATOR -->
+<section class="panel" id="e"><h2>MVP estimator</h2>
+<div class="big" id="eout"></div><div class="mut" id="esub"></div>
+<div id="ectl"></div>
+<div class="row"><label for="ebd"><input type="checkbox" id="ebd"> Bounded items take a fixed <b id="edv">2</b> days each</label><input id="ed" type="range" min="1" max="14" step="1" value="2" aria-label="Days per bounded item"></div>
+<h3>Remaining MVP work (weeks at the chosen percentile and pace)</h3>
+<div id="eitems"></div>
+<details><summary>How this works</summary><div class="mut">
+<p>Each item has a low and a high estimate in serial weeks at semester pace (Claude, Dec 5). The percentile slider picks a point between the total low and total high on a log scale, so the 50th percentile is the geometric mean. That matches the right-skew of software estimates: overruns run longer than underruns. Pace divides the serial weeks (1.0× = semester hours). Winter credit is the weeks saved by running dissimilar work in parallel over winter break (only different files at once, never two agents on bots or the map).</p>
+<p>Types: <b>bounded</b> = one measurable pass/fail (the lag fix took 1–2 days); <b>judgment</b> = needs your playtests each round; <b>bundle</b> = several tasks in one; <b>unknown</b> = cause not yet found. The fixed-days switch applies only to bounded items. Untick an item to move it after the MVP (the triage line is the biggest lever). Start date: Dec 7, 2026.</p></div></details>
+</section>
 
-<section class="panel" id="l"><h2>IFV lane check</h2>
-<div class="row"><label for="lw">Lane width: <b id="lwv">8.2</b> m</label><input id="lw" type="range" min="3" max="12" step="0.1" value="8.2"></div>
-<div class="big" id="lout"></div><div class="mut">IFV is about 3.7 m wide. The IFV-route rule is 4.5 m of clear width. This slider compares a clear width against both.</div></section>
+<!-- SCOPE VS CEILING -->
+<section class="panel" id="s"><h2>Scope vs the May 2028 ceiling</h2>
+<div class="big" id="sout"></div><div class="mut" id="ssub"></div>
+<div id="stl" style="margin:8px 0"></div>
+<h3>Move to after the paid launch (months saved, estimates)</h3>
+<div id="scuts"></div>
+<details><summary>How this works</summary><div class="mut">
+<p>The MVP date and percentile come from the MVP estimator tab. After the MVP, the central plan spends 24 months: V2 +4, V3 +5, V4 +5, V5 +4, free beta +3, paid launch +3. The percentile stretches that span between 21 and 29 months (the Dec 5 range), with 24 at the 50th. Each cut subtracts its months from its version, scaled the same way.</p>
+<p>Months saved per item are Claude's split of each version's gap by relative size, not measurements. Night and its lighting can move after launch without rework (03.1). Anything else here changes the launch scope in 03.2 ("two maps at launch", all vehicles), so treat a tick as a design decision, not a free win.</p></div></details>
+</section>
 
-<section class="panel" id="m"><h2>Bible page map</h2>
-<input type="text" id="q" placeholder="Filter pages…" aria-label="Filter pages">
-<div class="row"><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
-<div id="tree"></div><div class="mut">Collapsing a parent hides its children; reopening restores which children were open.</div></section>
+<!-- SPENDING -->
+<section class="panel" id="c"><h2>Grok Build spending simulator</h2>
+<div class="row"><span>Preset:</span><span class="chips" id="presets"></span></div>
+<div class="cards" id="cards"></div>
+<div id="warn" class="mut"></div>
+
+<h3>On-demand, next 12 months (plan fee on top; click a month for semester / half / break)</h3>
+<div class="chips" id="months"></div>
+<div class="legend" style="margin-top:6px"><span style="--c:var(--s2)">On-demand paid</span><span style="--c:transparent;outline:1px dashed var(--mut)">Unmet (cap hit, agents stop)</span></div>
+<div id="ychart"></div>
+<div id="ysum" class="mut"></div>
+<details><summary>Table view</summary><div id="ytable"></div></details>
+
+<h3>What moves the break-month on-demand bill most</h3>
+<div class="legend"><span style="--c:var(--s1)">Change lowers the bill</span><span style="--c:var(--s2)">Change raises the bill</span></div>
+<div id="tor"></div>
+
+<details open><summary>Plan and pools</summary><div id="cplan"></div></details>
+<details open><summary>Models</summary><div id="cmod"></div></details>
+<details open><summary>Workload: semester vs break</summary><div class="grid2"><div class="box"><b>Semester</b><div id="csem"></div></div><div class="box"><b>Break (parallel allowed)</b><div id="cbrk"></div></div></div><div id="cshared"></div></details>
+<details><summary>Calibrate from your dashboard</summary><div class="mut">Enter what the dashboard showed for a Grok-only stretch. It works out the cost per run that implies, so you can set the ticket size to match.</div>
+<div class="row">Pool used <input type="number" id="kp" value="83" min="1" max="100">% over <input type="number" id="kd" value="25" min="1" max="31"> days at about <input type="number" id="kr" value="7" min="1" max="60"> runs/day</div><div id="kout" class="big" style="font-size:15px"></div></details>
+<details><summary>Sources and assumptions</summary><div class="mut" id="csrc"></div></details>
+</section>
 
 <script>
+const $=id=>document.getElementById(id), v=id=>+$(id).value;
 const P=document.querySelectorAll('.panel');
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-selected',x===b));P.forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
-// timeline: months from Oct 2026 (0)
-const V=[["V1",8,[6,12]],["V2",12,[10,17]],["V3",17,[14,23]],["V4",22,[18,29]],["V5",26,[21,34]],["Free beta",29,[24,37]],["Paid launch",32,[27,41]]];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const lab=m=>{const t=9+m;return MN[((t%12)+12)%12]+" "+(2026+Math.floor(t/12))};
-let rng="mid";
-function tl(){const s=+slip.value;slipv.textContent=s;const W=42;let h="";
-V.forEach(([n,c,r])=>{const v=rng=="mid"?c:rng=="lo"?r[0]:r[1];const m=v+s;const left=Math.max(0,m)/W*100;
-h+=`<div class="trow"><span>${n}</span><div class="bar"><i style="width:${left}%"></i><b style="left:${19/W*100}%"></b></div><span>${lab(m)}</span></div>`});
-document.getElementById("tl").innerHTML=h}
-slip.oninput=tl;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rng=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-selected',x===b));tl()});tl();
-// pool
-function cur(){const l=+left.value,b=+burn.value,r=+dr.value;leftv.textContent=l;burnv.textContent=b;drv.textContent=r;const d=l/b,ok=d>=r;
-cout.innerHTML=`Lasts about ${d.toFixed(1)} days → <span class="${ok?'ok':'bad'}">${ok?'covers the '+r+' days to reset':'runs out '+(r-d).toFixed(1)+' days early'}</span>`}
-left.oninput=burn.oninput=dr.oninput=cur;cur();
-// lane
-function ln(){const w=+lw.value;lwv.textContent=w.toFixed(1);const side=(w-3.7)/2;
-lout.innerHTML=`Clearance per side: ${side.toFixed(2)} m → <span class="${w>=4.5?'ok':'bad'}">${w>=4.5?'passes the 4.5 m route rule':'fails the 4.5 m route rule'}</span> ${w<3.7?'<span class="bad">(IFV does not fit)</span>':''}`}
-lw.oninput=ln;ln();
-// tree (generic labels)
-const T=[
-["Overview",["01 Developer & brand","02 Franchise summary",["03 Versions & scope",["Philosophy & targets","Version-by-version plan","Feature matrix"]]]],
-["Design",[["04 Full-scope design",["Structure & zones","Roles & systems","Equipment","Standards"]],["05 Map design",["Overview & regions","First region (MVP)","Other regions","World streaming"]]]],
-["MVP specification",[["06 MVP specification",["Core rules","Movement","Combat","Weapons","AI behavior","Interface & audio","Tunables"]]]],
-["World standards",[["07 Map-wide standards",["World layout","Signage & displays","Lighting","Buildings & interiors","Technical standards","Tools","Structures & landmarks","Destruction"]]]],
-["Status",["08 Current development state","15 Devlogs","19 Tasks & next steps"]]
-];
-const KEY="ah-tree-v1";let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function build(items,host,path){items.forEach(it=>{
- if(typeof it==="string"){const d=document.createElement("div");d.className="leaf";d.textContent=it;host.appendChild(d);return}
- const [name,kids]=it;const id=path+"/"+name;const dt=document.createElement("details");dt.dataset.id=id;if(S[id])dt.open=true;
- const sm=document.createElement("summary");sm.textContent=name;dt.appendChild(sm);dt.addEventListener("toggle",()=>{S[id]=dt.open;save()});build(kids,dt,id);host.appendChild(dt)})}
-build(T,document.getElementById("tree"),"");
-q.oninput=()=>{const v=q.value.toLowerCase();document.querySelectorAll("#tree .leaf").forEach(l=>l.classList.toggle("hid",v&&!l.textContent.toLowerCase().includes(v)))};
-ex.onclick=()=>document.querySelectorAll("#tree details").forEach(d=>d.open=true);
-co.onclick=()=>document.querySelectorAll("#tree details").forEach(d=>d.open=false);
+const lab=m=>{m=Math.floor(m+1e-6);const t=9+m;return MN[((t%12)+12)%12]+" "+(2026+Math.floor(t/12))};
+const CEIL=19; // May 2028, months from Oct 2026
+const fm=n=>"$"+Math.round(n).toLocaleString(), f2=n=>"$"+n.toFixed(2);
+const geo=(a,b,t)=>Math.pow(a,1-t)*Math.pow(b,t);
+const tip=$('tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+12,innerWidth-250);tip.style.left=x+'px';tip.style.top=(e.clientY+12)+'px'}
+function hideTip(){tip.style.display='none'}
+const FMT={n:x=>x,pct:x=>x+"%",usd:x=>"$"+(+x).toLocaleString(),x:x=>(+x).toFixed(2)+"×",M:x=>x+"M",K:x=>x+"K",h:x=>x+" h",wk:x=>x+" wk"};
+function sl(id,lab,min,max,step,val,fmt){return `<div class="row"><label for="${id}">${lab}: <b id="${id}v"></b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-fmt="${fmt||'n'}"></div>`}
+function upd(el){const o=$(el.id+'v');if(o)o.textContent=FMT[el.dataset.fmt||'n'](el.value)}
+
+/* ---------- TIMELINE ---------- */
+const V=[["V1",8,[6,12]],["V2",12,[10,17]],["V3",17,[14,23]],["V4",22,[18,29]],["V5",26,[21,34]],["Free beta",29,[24,37]],["Paid launch",32,[27,41]]];
+let rng="mid";const W=42;
+function rows(list){return list.map(([n,m])=>`<div class="trow"><span>${n}</span><div class="bar"><i style="width:${Math.max(0,Math.min(m,W))/W*100}%"></i><b style="left:${CEIL/W*100}%"></b></div><span>${lab(m)}</span></div>`).join("")}
+function tl(){const s=v('slip');$('slipv').textContent=s;$('tl').innerHTML=rows(V.map(([n,c,r])=>[n,(rng=="mid"?c:rng=="lo"?r[0]:r[1])+s]))}
+$('slip').oninput=tl;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rng=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));tl()});tl();
+
+/* ---------- MVP ESTIMATOR ---------- */
+const ITEMS=[
+["Bots decent in 2D (momentum in progress)",2,5,"judgment"],
+["Map fix and overhaul (drawbridge, depth, road grid, instancing, nav rebake)",6,12,"bundle"],
+["Bot abilities, one at a time",3,6,"judgment"],
+["Grapple",2,4,"bounded"],
+["Thrust bug",1,4,"unknown"],
+["Arms rig and slam clips",2,3,"bounded"],
+["Animation, invisible bots, point-blank",2,3,"bounded"],
+["Performance gate (freezes, 30 FPS, load time)",2,4,"bounded"],
+["Wall-run fuel",1,1,"bounded"],
+["Release prep",1,2,"release"],
+["Triage: map-wide standards and collapse",1,4,"bundle"]];
+$('ectl').innerHTML=sl('ep','Percentile (low = optimistic)',5,95,5,50,'pct')+sl('ea','Pace vs semester hours',0.6,1.6,0.05,1,'x')+sl('ew','Winter parallel credit',0,6,1,4,'wk');
+$('eitems').innerHTML=ITEMS.map((it,i)=>`<div class="item"><input type="checkbox" id="ei${i}" checked aria-label="Include ${it[0]}"><label for="ei${i}">${it[0]} <span class="tag">${it[3]} · ${it[1]}–${it[2]} wk</span></label><div class="bar"><i id="eb${i}"></i></div><span id="ev${i}" style="text-align:right"></span></div>`).join("");
+const START=new Date(2026,11,7), OCT=new Date(2026,9,1);
+const ST={mvpM:8,t:.5};
+function est(){
+ const t=v('ep')/100,pace=v('ea'),cr=v('ew'),fixed=$('ebd').checked,dd=v('ed');
+ ['ep','ea','ew'].forEach(id=>upd($(id)));$('edv').textContent=dd;
+ let L=0,H=0,vals=[];
+ ITEMS.forEach((it,i)=>{let lo=it[1],hi=it[2];if(fixed&&it[3]=="bounded"){lo=hi=dd/7}
+  const on=$('ei'+i).checked;vals[i]=on?geo(lo,hi,t)/pace:0;if(on){L+=lo;H+=hi}});
+ const serial=L&&H?geo(L,H,t)/pace:0, wk=Math.max(2,serial-cr);
+ const d=new Date(START.getTime()+wk*7*864e5);
+ ST.mvpM=(d-OCT)/(30.4375*864e5);ST.t=t;
+ $('eout').textContent="MVP ≈ "+MN[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+ $('esub').textContent=`${wk.toFixed(1)} weeks from Dec 7 (${serial.toFixed(1)} serial weeks at this pace, minus ${cr} winter). Range of included items: ${L.toFixed(1)}–${H.toFixed(1)} weeks.`;
+ const mx=Math.max(...vals,1);
+ vals.forEach((x,i)=>{$('eb'+i).style.width=(x/mx*100)+"%";$('ev'+i).textContent=x?x.toFixed(1)+" wk":"after MVP"});
+ scope();
+}
+document.querySelectorAll('#e input').forEach(el=>el.addEventListener('input',est));
+
+/* ---------- SCOPE VS CEILING ---------- */
+const GAPS=[["V2",4],["V3",5],["V4",5],["V5",4],["Free beta",3],["Paid launch",3]];
+const CUTS=[
+["Night, night vision, thermal, shootable lights","V5",1,"First cut in 03.1; can move after launch without rework"],
+["Telemetry groundwork","V5",0.25,""],
+["Second map (farmland)","V5",2,"Changes launch scope: 03.2 says two maps at launch"],
+["Free beta shortened from 3 months to 1","Free beta",2,""],
+["The mall","V3",0.5,""],
+["Collapse by explosives","V3",0.3,""],
+["Paraglider and glider","V4",0.5,""],
+["Armored Space Shuttle","V4",1,""],
+["Rotating 1G station (keep the 0G station)","V4",1,"Changes the four-zone launch scope"],
+["Meteor Shower storm","V3",0.4,"Launch scope lists one storm"],
+["Parked cars","V2",0.5,""]];
+$('scuts').innerHTML=CUTS.map((c,i)=>`<div class="item" style="grid-template-columns:20px 1fr 70px"><input type="checkbox" id="sc${i}" aria-label="Cut ${c[0]}"><label for="sc${i}">${c[0]} <span class="tag">${c[1]}${c[3]?" · "+c[3]:""}</span></label><span style="text-align:right">−${c[2]} mo</span></div>`).join("");
+function scope(){
+ const span=ST.t<=.5?geo(21,24,ST.t*2):geo(24,29,ST.t*2-1), k=span/24;
+ const cut={};CUTS.forEach((c,i)=>{if($('sc'+i).checked)cut[c[1]]=(cut[c[1]]||0)+c[2]});
+ let m=ST.mvpM;const list=[["V1 MVP",m]];
+ GAPS.forEach(([n,g])=>{m+=Math.max(0.5,g-(cut[n]||0))*k;list.push([n,m])});
+ const pl=m, diff=pl-CEIL;
+ $('sout').innerHTML="Paid launch ≈ "+lab(pl)+" → "+(diff<=0?`<span class="ok">meets the ceiling with ${(-diff).toFixed(1)} months spare</span>`:`<span class="bad">misses by ${diff.toFixed(1)} months</span>`);
+ const saved=Object.values(cut).reduce((a,b)=>a+b,0)*k;
+ const all=CUTS.every((c,i)=>$('sc'+i).checked);
+ $('ssub').textContent=`MVP ${lab(ST.mvpM)} at the ${Math.round(ST.t*100)}th percentile (from the MVP tab). Post-MVP span ${span.toFixed(1)} months; cuts save ${saved.toFixed(1)}.`+(diff>0&&all?" Even every cut here doesn't close the gap unless the MVP lands earlier.":"");
+ $('stl').innerHTML=rows(list);
+}
+document.querySelectorAll('#scuts input').forEach(el=>el.addEventListener('input',scope));
+
+/* ---------- SPENDING ---------- */
+const MODELS={
+ grok:{n:"Grok 4.7",in:2,cw:0,cr:.5,out:6,pool:"f"},
+ sol:{n:"GPT-6.2 Sol",in:2,cw:2.5,cr:.1,out:10,pool:"t"},
+ hyd:{n:"Gemini 4 Hydrogen",in:1.5,cw:0,cr:.075,out:7.5,pool:"t"},
+ flash:{n:"Gemini 3.8 Flash",in:.75,cw:0,cr:.075,out:3.75,pool:"t",jan:{in:1.5,cw:0,cr:.15,out:7.5}},
+ luna:{n:"GPT-6 Luna",in:.1,cw:.125,cr:.01,out:.5,pool:"t"}};
+const EFF={low:.52,medium:1,high:1.48,xhigh:2.12};
+const PLANS={leg:{n:"Legacy Ultra $200 (two monthly pools)",fee:200,x:0},xu:{n:"X Subscription Ultra $200 (weekly pool)",fee:200,x:1},xs:{n:"X Subscription Super $100",fee:100,x:.3},xp:{n:"X Subscription Premium $30",fee:30,x:.08}};
+const opt=(o,sel)=>Object.entries(o).map(([k,m])=>`<option value="${k}"${k==sel?" selected":""}>${m.n||m}</option>`).join("");
+$('cplan').innerHTML=`<div class="row"><label for="plan">Plan</label><select id="plan">${opt(PLANS,'leg')}</select></div>`+
+ sl('p1','Grok pool (legacy, $ per month at API rates)',500,6000,100,3000,'usd')+
+ sl('p2','Other Models pool (legacy, effective $)',0,400,10,260,'usd')+
+ sl('cap','On-demand spend cap ($ per month)',0,1000,10,150,'usd')+`<div class="mut" id="plannote"></div>`;
+$('cmod').innerHTML=`<div class="row"><label for="mm">Main model</label><select id="mm">${opt(MODELS,'sol')}</select><select id="me" aria-label="Effort">${["low","medium","high","xhigh"].map(e=>`<option${e=="medium"?" selected":""}>${e}</option>`).join("")}</select></div>`+
+ sl('ps','Main first-try success',20,95,5,60,'pct')+
+ `<div class="row"><label for="cm">Cheap lane (trivial tickets)</label><select id="cm"><option value="none">none</option>${opt(MODELS,'luna')}</select></div>`+
+ sl('cf','Share of tickets in the cheap lane',0,60,5,25,'pct')+sl('cs','Cheap lane first-try success (fails escalate to main)',20,95,5,50,'pct');
+$('csem').innerHTML=sl('sa','Agents',1,3,1,1)+sl('st','Runs per agent per week',1,40,1,10)+sl('sr','Your review hours per week',1,40,1,8,'h');
+$('cbrk').innerHTML=sl('ba','Agents',1,3,1,2)+sl('bt','Runs per agent per week',1,40,1,12)+sl('br','Your review hours per week',1,40,1,20,'h');
+$('cshared').innerHTML=sl('sz','Input tokens per run (cumulative)',1,40,.5,8,'M')+sl('ch','Cache hit rate',50,98,1,90,'pct')+sl('ok','Output tokens per run (at medium)',20,600,10,150,'K')+sl('rh','Your review time per run',.25,3,.25,.75,'h')+sl('ov','Merge and context overhead per extra agent',0,50,5,10,'pct');
+const PRESETS={
+ "Grok, serial":{mm:"grok",me:"medium",ps:55,cm:"none",sa:1,st:10,sr:8,ba:1,bt:14,br:14},
+ "Winter plan: Sol + Luna":{mm:"sol",me:"medium",ps:60,cm:"luna",cf:25,cs:50,sa:1,st:10,sr:8,ba:2,bt:12,br:20},
+ "Heavy winter: 3 agents":{mm:"sol",me:"medium",ps:60,cm:"luna",cf:25,cs:50,sa:1,st:10,sr:8,ba:3,bt:15,br:30},
+ "Hydrogen fallback":{mm:"hyd",me:"medium",ps:55,cm:"luna",cf:25,cs:50,sa:1,st:10,sr:8,ba:2,bt:12,br:20},
+ "Stress test":{mm:"sol",me:"high",ps:35,cm:"none",sz:20,ch:85,sa:1,st:12,sr:10,ba:3,bt:15,br:30}};
+const BASE={sz:8,ch:90,ok:150,rh:.75,ov:10,cf:25,cs:50};
+$('presets').innerHTML=Object.keys(PRESETS).map((k,i)=>`<button data-pre="${k}" aria-pressed="${i==1}">${k}</button>`).join("");
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p={...BASE,...PRESETS[b.dataset.pre]};for(const k in p)$(k).value=p[k];document.querySelectorAll('[data-pre]').forEach(x=>x.setAttribute('aria-pressed',x===b));sim()});
+const MONTHS=[];for(let i=0;i<12;i++){MONTHS.push({m:2+i,s:(i<2?.5:0)})} // Dec 2026 = month 2 from Oct 2026
+function drawChips(){$('months').innerHTML=MONTHS.map((o,i)=>`<button data-mi="${i}" data-s="${o.s}" title="${o.s==0?"semester":o.s==1?"break":"half break"}">${lab(o.m).replace(" 20"," ’")}</button>`).join("");
+ document.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{const o=MONTHS[+b.dataset.mi];o.s=o.s==0?.5:o.s==.5?1:0;drawChips();sim()})}
+drawChips();
+
+function att(m,M,c,ok,e,jan){const p=(jan&&m.jan)?m.jan:m;const em=EFF[e],is=1+.3*(em-1);
+ return (M*(1-c)*(p.cw||p.in)+M*c*p.cr)*is+ok/1000*em*p.out}
+function lanes(jan){
+ const M=v('sz'),c=v('ch')/100,ok=v('ok'),e=$('me').value,mm=MODELS[$('mm').value],pM=v('ps')/100;
+ const cMain=att(mm,M,c,ok,e,jan);const r={f:0,t:0,a:0,cMain};
+ const ck=$('cm').value,fr=ck=="none"?0:v('cf')/100;
+ r[mm.pool]+=(1-fr)*cMain/pM;r.a+=(1-fr)/pM;
+ if(fr>0){const cm=MODELS[ck],pC=v('cs')/100,cC=att(cm,M*.3,c,ok*.3,e,jan),esc=att(mm,M*.3,c,ok*.3,e,jan)/pM;
+  r[cm.pool]+=fr*cC;r[mm.pool]+=fr*(1-pC)*esc;r.a+=fr*(1+(1-pC)/pM);r.cC=cC}
+ r.perTicket=r.f+r.t;return r}
+function weekly(pre,jan){const A=v(pre+'a'),T=v(pre+'t'),R=v(pre+'r'),h=v('rh');const want=A*T,cap=R/h,runs=Math.min(want,cap);
+ const L=lanes(jan),ov=1+v('ov')/100*(A-1),tk=runs/L.a;return{want,cap,runs,tk,f:tk*L.f*ov,t:tk*L.t*ov,L}}
+const WK=4.345;
+function month(s,jan){
+ const a=weekly('s',jan),b=weekly('b',jan),pl=PLANS[$('plan').value],P1=v('p1'),P2=v('p2');
+ const fN=WK*((1-s)*a.f+s*b.f),tN=WK*((1-s)*a.t+s*b.t),tk=WK*((1-s)*a.tk+s*b.tk),runs=WK*((1-s)*a.runs+s*b.runs);
+ let od,u1,u2,cap1,cap2;
+ if(!pl.x){u1=Math.min(fN,P1);let o1=fN-u1;const t2=Math.min(tN,P2);const spill=Math.min(o1,P2-t2);u2=t2+spill;od=(o1-spill)+(tN-t2);cap1=P1;cap2=P2}
+ else{const Wp=2*P1/WK*pl.x;const os=Math.max(0,a.f-Wp),ob=Math.max(0,b.f-Wp);od=WK*((1-s)*os+s*ob)+tN;u1=fN-WK*((1-s)*os+s*ob);cap1=Wp*WK;u2=0;cap2=0}
+ const capD=v('cap'),paid=Math.min(od,capD),short=od-paid,need=fN+tN,cov=need?(need-short)/need:1;
+ return{fee:pl.fee,od,paid,short,stop:short>0?30.4*cov:null,tk:tk*cov,tkAll:tk,runs,fN,tN,u1,u2,cap1,cap2,a,b,need}}
+function meter(lbl,u,c){const p=c?u/c*100:0;return `<div class="k">${lbl}: ${fm(u)} of ${fm(c)}</div><div class="meter"><i class="${p>=100?'over':''}" style="width:${Math.min(100,p)}%"></i></div>`}
+function card(title,r,w){const tot=r.fee+r.paid;
+ return `<div class="card"><div class="k">${title}</div><div class="big">${fm(tot)}<span class="mut"> /mo</span></div>
+ <div class="k">On-demand ${fm(r.paid)}${r.short>0?` · <span class="bad">${fm(r.short)} unmet, agents stop ~day ${Math.round(r.stop)}</span>`:""}</div>
+ <div class="k">${r.tk.toFixed(0)} tickets finished · ${f2(r.need/Math.max(r.tkAll,.01))} per finished ticket</div>
+ ${r.cap1?meter(PLANS[$('plan').value].x?"Grok weekly pool (×4.3)":"Grok pool",r.u1,r.cap1):""}${r.cap2?meter("Other Models pool",r.u2,r.cap2):""}${meter("On-demand vs cap",r.od,v('cap')||1)}
+ ${w.runs<w.want?`<div class="k bad">Review-bound: agents could do ${w.want.toFixed(0)} runs/wk, you can review ${w.cap.toFixed(0)}</div>`:`<div class="k">${w.runs.toFixed(0)} runs/wk of ${w.cap.toFixed(0)} you can review</div>`}</div>`}
+function year(mod){const keep={};if(mod)for(const k in mod){keep[k]=$(k).value;$(k).value=mod[k]($(k).value)}
+ const rs=MONTHS.map(o=>month(o.s,o.m>=3));for(const k in keep)$(k).value=keep[k];return rs}
+function sim(){
+ document.querySelectorAll('#c input[type=range]').forEach(upd);
+ const pl=PLANS[$('plan').value];$('p2').disabled=!!pl.x;
+ $('plannote').innerHTML=pl.x?"X Subscription: one weekly Grok pool (set here as about 2× the legacy monthly pool, per the vendor's “at least twice”), no third-party allowance; every non-Grok model bills from prepaid credit from the first request. Switching is permanent.":"Legacy: Grok pool and Other Models reset monthly. When the Grok pool runs out, Grok continues on Other Models, then on-demand (billed in arrears, up to the cap).";
+ $('cf').disabled=$('cs').disabled=$('cm').value=="none";
+ const sem=month(0,true),brk=month(1,true);
+ $('cards').innerHTML=card("Semester month",sem,sem.a)+card("Break month",brk,brk.b)+
+  `<div class="card"><div class="k">Per run (main model)</div><div class="big">${f2(brk.b.L.cMain)}</div><div class="k">${f2(brk.b.L.perTicket)} per ticket after retries and the cheap lane${brk.b.L.cC!=null?` · cheap run ${f2(brk.b.L.cC)}`:""}</div><div class="k">${brk.b.L.a.toFixed(2)} runs per finished ticket</div></div>`;
+ const notes=[];if($('mm').value=="grok"&&pl.x==0&&$('cm').value!="none"&&MODELS[$('cm').value].pool=="t")notes.push("The cheap lane draws on Other Models while Grok uses its own pool.");
+ if(pl.x&&MODELS[$('mm').value].pool=="t")notes.push("On the X Subscription the main model has no included pool, so every run is on-demand.");
+ $('warn').innerHTML=notes.join(" ");
+ // year chart
+ const ys=year();const mx=Math.max(...ys.map(r=>r.paid+r.short),v('cap'),50);
+ const Wd=720,Hd=170,pad=34,bw=(Wd-pad)/12,sc=(Hd-20)/mx;
+ let s=`<svg viewBox="0 0 ${Wd} ${Hd+30}" width="100%" role="img" aria-label="On-demand spending for the next 12 months">`;
+ [0,.5,1].forEach(g=>{const y=Hd-g*(Hd-20);s+=`<line x1="${pad}" x2="${Wd}" y1="${y}" y2="${y}" stroke="var(--line)"/><text class="mt" x="0" y="${y+4}">${fm(mx*g)}</text>`});
+ const cy=Hd-v('cap')*sc;s+=`<line x1="${pad}" x2="${Wd}" y1="${cy}" y2="${cy}" stroke="var(--mut)" stroke-dasharray="5 3"/><text class="mt" x="${Wd}" y="${cy-3}" text-anchor="end">cap ${fm(v('cap'))}</text>`;
+ ys.forEach((r,i)=>{const x=pad+i*bw+5,w=bw-10;let y=Hd;const hp=r.paid*sc,hs=r.short*sc;
+  s+=`<g data-i="${i}" class="yb"><rect x="${x-5}" y="0" width="${bw}" height="${Hd}" fill="transparent"/>`;
+  if(hp>0){s+=`<rect x="${x}" y="${y-hp}" width="${w}" height="${hp}" rx="${hs>0?0:3}" fill="var(--s2)"/>`;y-=hp}
+  if(hs>0){s+=`<rect x="${x+.5}" y="${y-hs-2}" width="${w-1}" height="${hs}" fill="none" stroke="var(--mut)" stroke-dasharray="3 2"/>`;y-=hs+2}
+  s+=`<text x="${x+w/2}" y="${y-4}" text-anchor="middle">${fm(r.paid)}</text>`;
+  s+=`<text class="mt" x="${x+w/2}" y="${Hd+14}" text-anchor="middle">${lab(MONTHS[i].m).slice(0,3)}</text><text class="mt" x="${x+w/2}" y="${Hd+26}" text-anchor="middle">${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"½":""}</text></g>`});
+ s+=`</svg>`;$('ychart').innerHTML=s;
+ document.querySelectorAll('.yb').forEach(g=>{const i=+g.dataset.i,r=ys[i];g.onmousemove=e=>showTip(e,`<b>${lab(MONTHS[i].m)}</b> (${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"half break":"semester"})<br>Plan ${fm(r.fee)} · on-demand ${fm(r.paid)}${r.short>0?`<br><span class="bad">Cap hit: ${fm(r.short)} unmet, agents stop ~day ${Math.round(r.stop)}</span>`:""}<br>${r.tk.toFixed(0)} tickets finished`);g.onmouseleave=hideTip});
+ const tot=ys.reduce((a,r)=>a+r.fee+r.paid,0),odT=ys.reduce((a,r)=>a+r.paid,0),sh=ys.reduce((a,r)=>a+r.short,0),tkT=ys.reduce((a,r)=>a+r.tk,0);
+ const lo=year({ps:x=>Math.min(95,+x+10),sz:x=>x*.7}),hi=year({ps:x=>Math.max(20,+x-15),sz:x=>x*1.5});
+ const odLo=lo.reduce((a,r)=>a+r.od,0),odHi=hi.reduce((a,r)=>a+r.od,0);
+ $('ysum').innerHTML=`12-month total <b>${fm(tot)}</b> (on-demand ${fm(odT)}${sh>0?`, plus ${fm(sh)} the cap blocked`:""}) for about ${tkT.toFixed(0)} finished tickets. Volatility: on-demand need ranges ${fm(odLo)}–${fm(odHi)} if runs are 30% smaller with 10 points more success, or 50% larger with 15 points less.`;
+ $('ytable').innerHTML=`<table><tr><th>Month</th><th>Mode</th><th>Plan</th><th>On-demand</th><th>Unmet</th><th>Tickets</th></tr>${ys.map((r,i)=>`<tr><td>${lab(MONTHS[i].m)}</td><td>${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"half":"semester"}</td><td>${fm(r.fee)}</td><td>${fm(r.paid)}</td><td>${fm(r.short)}</td><td>${r.tk.toFixed(0)}</td></tr>`).join("")}</table>`;
+ tornado();kal();
+}
+function tornado(){
+ const base=month(1,true).od,eff=["low","medium","high","xhigh"];
+ const T=[["Runs per agent (±25%)",'bt',x=>x*.75,x=>x*1.25],["Input tokens per run (±25%)",'sz',x=>x*.75,x=>x*1.25],["Cache hit (−5 / +3 pts)",'ch',x=>Math.min(98,+x+3),x=>+x-5],
+  ["Output tokens (±25%)",'ok',x=>x*.75,x=>x*1.25],["First-try success (+10 / −10 pts)",'ps',x=>Math.min(95,+x+10),x=>Math.max(20,x-10)],["Break agents (−1 / +1)",'ba',x=>Math.max(1,x-1),x=>Math.min(3,+x+1)],
+  ["Review hours (±25%)",'br',x=>x*.75,x=>x*1.25],["Cheap-lane share (+20 / −20 pts)",'cf',x=>Math.min(60,+x+20),x=>Math.max(0,x-20)],["Effort (one step)",'me',x=>eff[Math.max(0,eff.indexOf(x)-1)],x=>eff[Math.min(3,eff.indexOf(x)+1)]]];
+ const res=T.map(([n,id,a,b])=>{const k=$(id).value;$(id).value=a(k);const ra=month(1,true).od;$(id).value=b(k);const rb=month(1,true).od;$(id).value=k;return{n,lo:Math.min(ra,rb)-base,hi:Math.max(ra,rb)-base}}).sort((x,y)=>(y.hi-y.lo)-(x.hi-x.lo));
+ const m=Math.max(...res.map(r=>Math.max(-r.lo,r.hi)),1);
+ $('tor').innerHTML=`<div class="mut">Base break-month on-demand need: ${fm(base)} (before the cap). Spend follows runs, not tickets: while runs are capped by your review time, better first-try success mostly buys more finished tickets for the same money.</div>`+res.map(r=>`<div class="tor"><span>${r.n}</span><div class="t"><span class="axis"></span><i style="right:50%;width:${-r.lo/m*50}%;background:var(--s1);border-radius:4px 0 0 4px"></i><i style="left:50%;width:${r.hi/m*50}%;background:var(--s2);border-radius:0 4px 4px 0"></i></div></div><div class="mut" style="margin:-2px 0 2px 156px">${r.lo<0?"−"+fm(-r.lo):"$0"} / +${fm(r.hi)}</div>`).join("");
+}
+function kal(){const P1=v('p1'),c=v('kp')/100*P1/(v('kd')*v('kr'));const g=MODELS.grok,ch=v('ch')/100,ok=v('ok');
+ const perM=(1-ch)*g.in+ch*g.cr,M=Math.max(0,(c-ok/1000*g.out)/perM);
+ $('kout').textContent=`≈ ${f2(c)} per Grok run → about ${M.toFixed(1)}M input tokens per run at your cache rate (if the Grok pool is ${fm(P1)})`}
+document.querySelectorAll('#c input,#c select').forEach(el=>el.addEventListener('input',sim));
+$('csrc').innerHTML=`<ul>
+<li><b>Plans and pools:</b> legacy plans keep two monthly pools (Grok and Other Models) with on-demand after them, billed in arrears with a monthly spend limit; the X Subscription has one weekly Grok pool and bills third-party models from prepaid credit; switching is permanent (<a href="https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans" target="_blank" rel="noopener">legacy plans</a>, <a href="https://docs.grok.com/build/agents-window/models-and-pricing" target="_blank" rel="noopener">models and pricing</a>).</li>
+<li><b>Prices</b> (per million tokens, input / cache write / cache read / output) from the Grok Build price table, Dec 2026. Flash doubles on Jan 1, 2027 (<a href="https://cloud.google.com/vertex-ai/generative-ai/pricing" target="_blank" rel="noopener">Google</a>); its cache-read rise is assumed.</li>
+<li><b>Grok pool $3,000:</b> unpublished; one Ultra subscriber cites a $3,000 first-party limit on the <a href="https://forum.cursor.com/t/bug-help-other-models-hits-100-while-usage-export-at-published-api-rates-only-reconstructs-65-how-to-reconcile-the-meter/172012" target="_blank" rel="noopener">Grok Build forum</a>. Calibrate with the tool above.</li>
+<li><b>Other Models $260:</b> nominally $400, but users on the same thread saw the meter hit 100% at about $125–260 of usage at published rates, and staff said dollar amounts are no longer published.</li>
+<li><b>Run size 8M input, 90% cache:</b> coding-agent tasks measured 0.7–3.5M input with 92–98% from cache (<a href="https://octomind.run/blog/llm-api-pricing-comparison" target="_blank" rel="noopener">Octomind</a>); a heavy 800-line PR trace billed about 156M tokens (<a href="https://www.beri.net/article/coding-agent-cache-read-context-tax-tokens-per-pr-turn-budget" target="_blank" rel="noopener">Beri</a>); Claude Code averaged 92% cache hits (<a href="https://www.requesty.ai/papers/coding-agents/The-Coding-Agent-Economy.pdf" target="_blank" rel="noopener">Requesty</a>). GC3 runs include Godot builds and log reads, so 8M sits above the benchmark average. At these defaults a Grok run costs about $6, matching the ~$6 per BuildBench task on 12.</li>
+<li><b>Effort:</b> output scales by the cost-per-task ratio Artificial Analysis measured for GPT-6 Sol (low 0.52×, high 1.48×, xhigh 2.12× of medium); input scales by 30% of that change (assumed extra turns).</li>
+<li><b>Retries:</b> runs per ticket = 1 ÷ first-try success (the retry-adjusted cost on 12). Cheap-lane failures escalate to the main model once, per the winter plan; cheap tickets are assumed 30% of a normal run's size.</li>
+<li><b>Parallel:</b> cost scales linearly with agents (each re-reads its own context); 10% overhead per extra agent covers merges and duplicate context reads, lower than the 1.7× integrator cost seen with 10 agents on overlapping issues (<a href="https://www.mindstudio.ai/blog/upstash-sandbox-pricing-ai-agents" target="_blank" rel="noopener">MindStudio</a>) because only dissimilar work runs in parallel. Runs are capped by your review time, since every run gets reviewed.</li>
+<li><b>Benchmarks:</b> typical heavy agent users spend about $150–250 per month on tokens (Anthropic enterprise figures, via <a href="https://getdx.com/blog/ai-coding-assistant-pricing/" target="_blank" rel="noopener">DX</a>).</li></ul>`;
+est();sim();
 </script>
 </body>
 </html>
