@@ -45,7 +45,7 @@ input[type=text]{width:100%;padding:5px 8px;border:1px solid var(--line);border-
 <section class="panel on" id="t"><h2>Version timeline (estimate)</h2>
 <div class="row"><label for="slip">Shift every date by <b id="slipv">0</b> months</label><input id="slip" type="range" min="-8" max="12" step="1" value="0"></div>
 <div class="row"><span>Show:</span><button data-r="mid" aria-selected="true">Central</button><button data-r="lo" aria-selected="false">Earliest</button><button data-r="hi" aria-selected="false">Latest</button></div>
-<div id="tl"></div><div class="mut">Estimated dates only. Axis starts Oct 2026.</div></section>
+<div id="tl"></div><div class="mut">Estimated dates only (updated Dec 2026). Axis starts Oct 2026.</div></section>
 
 <section class="panel" id="l"><h2>IFV lane check</h2>
 <div class="row"><label for="lw">Lane width: <b id="lwv">8.2</b> m</label><input id="lw" type="range" min="3" max="12" step="0.1" value="8.2"></div>
@@ -60,11 +60,11 @@ input[type=text]{width:100%;padding:5px 8px;border:1px solid var(--line);border-
 const P=document.querySelectorAll('.panel');
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-selected',x===b));P.forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
 // timeline: months from Oct 2026 (0)
-const V=[["V1",3,[2,5]],["V2",6,[5,9]],["V3",11,[9,14]],["V4",16,[13,20]],["V5",20,[17,24]],["Free beta",23,[20,27]],["Paid launch",26,[23,30]]];
+const V=[["V1",8,[6,12]],["V2",12,[10,17]],["V3",17,[14,23]],["V4",22,[18,29]],["V5",26,[21,34]],["Free beta",29,[24,37]],["Paid launch",32,[27,41]]];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const lab=m=>{const t=9+m;return MN[((t%12)+12)%12]+" "+(2026+Math.floor(t/12))};
 let rng="mid";
-function tl(){const s=+slip.value;slipv.textContent=s;const W=32;let h="";
+function tl(){const s=+slip.value;slipv.textContent=s;const W=42;let h="";
 V.forEach(([n,c,r])=>{const v=rng=="mid"?c:rng=="lo"?r[0]:r[1];const m=v+s;const left=Math.max(0,m)/W*100;
 h+=`<div class="trow"><span>${n}</span><div class="bar"><i style="width:${left}%"></i></div><span>${lab(m)}</span></div>`});
 document.getElementById("tl").innerHTML=h}
