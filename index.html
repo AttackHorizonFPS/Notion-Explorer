@@ -26,6 +26,7 @@ input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
 .trow span:last-child{text-align:right}
 .bar{position:relative;height:10px;background:var(--line);border-radius:3px}
 .bar i{position:absolute;top:0;left:0;height:100%;border-radius:3px;background:var(--acc)}
+.bar b{position:absolute;top:-3px;width:2px;height:16px;background:var(--bad)}
 details{margin:2px 0 2px 10px;border-left:2px solid var(--line);padding-left:8px;break-inside:avoid}
 summary{cursor:pointer;font-weight:600}
 #tree{columns:2 260px;column-gap:16px}
@@ -39,13 +40,20 @@ input[type=text]{width:100%;padding:5px 8px;border:1px solid var(--line);border-
 
 <div class="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-p="t">Timeline</button>
+<button role="tab" aria-selected="false" data-p="c">Usage pool</button>
 <button role="tab" aria-selected="false" data-p="l">IFV lane</button>
 <button role="tab" aria-selected="false" data-p="m">Page map</button></div>
 
 <section class="panel on" id="t"><h2>Version timeline (estimate)</h2>
 <div class="row"><label for="slip">Shift every date by <b id="slipv">0</b> months</label><input id="slip" type="range" min="-8" max="12" step="1" value="0"></div>
 <div class="row"><span>Show:</span><button data-r="mid" aria-selected="true">Central</button><button data-r="lo" aria-selected="false">Earliest</button><button data-r="hi" aria-selected="false">Latest</button></div>
-<div id="tl"></div><div class="mut">Estimated dates only (updated Dec 2026). Axis starts Oct 2026.</div></section>
+<div id="tl"></div><div class="mut">Red line = May 2028 hard ceiling. Estimated dates only (updated Dec 2026). Axis starts Oct 2026.</div></section>
+
+<section class="panel" id="c"><h2>Usage pool runway</h2>
+<div class="row"><label for="left">Pool left: <b id="leftv">40</b>%</label><input id="left" type="range" min="0" max="100" step="1" value="40"></div>
+<div class="row"><label for="burn">Daily burn: <b id="burnv">4</b>% of the full pool per day</label><input id="burn" type="range" min="0.5" max="15" step="0.5" value="4"></div>
+<div class="row"><label for="dr">Days until reset: <b id="drv">7</b></label><input id="dr" type="range" min="1" max="31" step="1" value="7"></div>
+<div class="big" id="cout"></div><div class="mut">Generic runway check: how long the pool lasts at a daily burn, against the days left until it resets. Set the three sliders from your own dashboard.</div></section>
 
 <section class="panel" id="l"><h2>IFV lane check</h2>
 <div class="row"><label for="lw">Lane width: <b id="lwv">8.2</b> m</label><input id="lw" type="range" min="3" max="12" step="0.1" value="8.2"></div>
@@ -66,9 +74,13 @@ const lab=m=>{const t=9+m;return MN[((t%12)+12)%12]+" "+(2026+Math.floor(t/12))}
 let rng="mid";
 function tl(){const s=+slip.value;slipv.textContent=s;const W=42;let h="";
 V.forEach(([n,c,r])=>{const v=rng=="mid"?c:rng=="lo"?r[0]:r[1];const m=v+s;const left=Math.max(0,m)/W*100;
-h+=`<div class="trow"><span>${n}</span><div class="bar"><i style="width:${left}%"></i></div><span>${lab(m)}</span></div>`});
+h+=`<div class="trow"><span>${n}</span><div class="bar"><i style="width:${left}%"></i><b style="left:${19/W*100}%"></b></div><span>${lab(m)}</span></div>`});
 document.getElementById("tl").innerHTML=h}
 slip.oninput=tl;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rng=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-selected',x===b));tl()});tl();
+// pool
+function cur(){const l=+left.value,b=+burn.value,r=+dr.value;leftv.textContent=l;burnv.textContent=b;drv.textContent=r;const d=l/b,ok=d>=r;
+cout.innerHTML=`Lasts about ${d.toFixed(1)} days → <span class="${ok?'ok':'bad'}">${ok?'covers the '+r+' days to reset':'runs out '+(r-d).toFixed(1)+' days early'}</span>`}
+left.oninput=burn.oninput=dr.oninput=cur;cur();
 // lane
 function ln(){const w=+lw.value;lwv.textContent=w.toFixed(1);const side=(w-3.7)/2;
 lout.innerHTML=`Clearance per side: ${side.toFixed(2)} m → <span class="${w>=4.5?'ok':'bad'}">${w>=4.5?'passes the 4.5 m route rule':'fails the 4.5 m route rule'}</span> ${w<3.7?'<span class="bad">(IFV does not fit)</span>':''}`}
