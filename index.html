@@ -107,8 +107,8 @@ svg .mt{fill:var(--mut)}
 <div class="cards" id="cards"></div>
 <div id="warn" class="mut"></div>
 
-<h3>On-demand, next 12 months (plan fee on top; click a month for semester / half / break)</h3>
-<div class="chips" id="months"></div>
+<h3>On-demand, next 12 months (per-month mode and tier)</h3>
+<div class="chips" id="months"></div><div class="chips" id="plans" style="margin-top:4px" aria-label="Plan tier per month"></div><div class="row"><button id="bestplan">Pick the cheapest tier for each month</button><span class="mut">Top row: semester / half / break. Second row: tier for that month. Tiers apply to whole months (the docs don't say whether mid-cycle changes prorate).</span></div>
 <div class="legend" style="margin-top:6px"><span style="--c:var(--s2)">On-demand paid</span><span style="--c:transparent;outline:1px dashed var(--mut)">Unmet (cap hit, agents stop)</span></div>
 <div id="ychart"></div>
 <div id="ysum" class="mut"></div>
@@ -121,8 +121,8 @@ svg .mt{fill:var(--mut)}
 <details open><summary>Plan and pools</summary><div id="cplan"></div></details>
 <details open><summary>Models</summary><div id="cmod"></div></details>
 <details open><summary>Workload: semester vs break</summary><div class="grid2"><div class="box"><b>Semester</b><div id="csem"></div></div><div class="box"><b>Break (parallel allowed)</b><div id="cbrk"></div></div></div><div id="cshared"></div></details>
-<details><summary>Calibrate from your dashboard</summary><div class="mut">Enter what the dashboard showed for a Grok-only stretch. It works out the cost per run that implies, so you can set the ticket size to match.</div>
-<div class="row">Pool used <input type="number" id="kp" value="83" min="1" max="100">% over <input type="number" id="kd" value="25" min="1" max="31"> days at about <input type="number" id="kr" value="7" min="1" max="60"> runs/day</div><div id="kout" class="big" style="font-size:15px"></div></details>
+<details><summary>Calibrate from your dashboard</summary><div class="mut">On Ultra, enter how much of this week's pool the dashboard shows used after some days of Grok-only runs. It works out the cost per run that implies, so you can set the run size to match.</div>
+<div class="row">Weekly pool used <input type="number" id="kp" value="40" min="1" max="100">% after <input type="number" id="kd" value="3" min="1" max="7"> days at about <input type="number" id="kr" value="3" min="1" max="60"> runs/day</div><div id="kout" class="big" style="font-size:15px"></div></details>
 <details><summary>Sources and assumptions</summary><div class="mut" id="csrc"></div></details>
 </section>
 
@@ -220,12 +220,11 @@ const MODELS={
  flash:{n:"Gemini 3.8 Flash",in:.75,cw:0,cr:.075,out:3.75,pool:"t",jan:{in:1.5,cw:0,cr:.15,out:7.5}},
  luna:{n:"GPT-6 Luna",in:.1,cw:.125,cr:.01,out:.5,pool:"t"}};
 const EFF={low:.52,medium:1,high:1.48,xhigh:2.12};
-const PLANS={leg:{n:"Legacy Ultra $200 (two monthly pools)",fee:200,x:0},xu:{n:"X Subscription Ultra $200 (weekly pool)",fee:200,x:1},xs:{n:"X Subscription Super $100",fee:100,x:.3},xp:{n:"X Subscription Premium $30",fee:30,x:.08}};
+const PLANS={xu:{n:"Ultra $200 (50× Plus)",fee:200,x:50,k:"Ult"},xs:{n:"Super $100 (15× Plus)",fee:100,x:15,k:"Sup"},xp:{n:"Premium $30 (4× Plus)",fee:30,x:4,k:"Pre"}};
 const opt=(o,sel)=>Object.entries(o).map(([k,m])=>`<option value="${k}"${k==sel?" selected":""}>${m.n||m}</option>`).join("");
-$('cplan').innerHTML=`<div class="row"><label for="plan">Plan</label><select id="plan">${opt(PLANS,'xu')}</select></div>`+
- sl('p1','Grok pool (legacy monthly, or half the X weekly pool × 4.3)',500,6000,100,3000,'usd')+
- sl('p2','Other Models pool (legacy, effective $)',0,400,10,260,'usd')+
- sl('cap','On-demand spend cap ($ per month)',0,1000,10,150,'usd')+`<div class="mut" id="plannote"></div>`;
+$('cplan').innerHTML=`<div class="row"><label for="plan">Plan for the two cards and the effort chart</label><select id="plan">${opt(PLANS,'xu')}</select></div>`+
+ sl('p1','Ultra weekly Grok pool ($ at API list rates)',300,4000,50,1400,'usd')+
+ sl('cap','Monthly additional-usage limit ($)',0,1000,10,150,'usd')+`<div class="mut" id="plannote"></div>`;
 $('cmod').innerHTML=`<div class="row"><label for="mm">Main model</label><select id="mm">${opt(MODELS,'sol')}</select><select id="me" aria-label="Effort">${["low","medium","high","xhigh"].map(e=>`<option${e=="medium"?" selected":""}>${e}</option>`).join("")}</select></div>`+
  sl('ps','Main first-try success',20,95,5,60,'pct')+
  `<div class="row"><label for="cm">Cheap lane (trivial tickets)</label><select id="cm"><option value="none">none</option>${opt(MODELS,'luna')}</select></div>`+
@@ -242,9 +241,11 @@ const PRESETS={
 const BASE={sz:8,ch:90,ok:150,rh:.75,ov:10,cf:25,cs:50};
 $('presets').innerHTML=Object.keys(PRESETS).map((k,i)=>`<button data-pre="${k}" aria-pressed="${i==1}">${k}</button>`).join("");
 document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p={...BASE,...PRESETS[b.dataset.pre]};for(const k in p)$(k).value=p[k];document.querySelectorAll('[data-pre]').forEach(x=>x.setAttribute('aria-pressed',x===b));sim()});
-const MONTHS=[];for(let i=0;i<12;i++){MONTHS.push({m:2+i,s:(i<2?.5:0)})} // Dec 2026 = month 2 from Oct 2026
-function drawChips(){$('months').innerHTML=MONTHS.map((o,i)=>`<button data-mi="${i}" data-s="${o.s}" title="${o.s==0?"semester":o.s==1?"break":"half break"}">${lab(o.m).replace(" 20"," ’")}</button>`).join("");
- document.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{const o=MONTHS[+b.dataset.mi];o.s=o.s==0?.5:o.s==.5?1:0;drawChips();sim()})}
+const MONTHS=[];for(let i=0;i<12;i++){MONTHS.push({m:2+i,s:(i<2?.5:0),pl:'xu'})} // Dec 2026 = month 2 from Oct 2026
+function drawChips(){$('months').innerHTML=MONTHS.map((o,i)=>`<button data-mi="${i}" data-s="${o.s}" title="Click: semester / half break / break">${lab(o.m).replace(" 20"," ’")}</button>`).join("");
+ $('plans').innerHTML=MONTHS.map((o,i)=>`<button data-pi="${i}" title="Click: Ultra / Super / Premium for this month">${PLANS[o.pl].k}</button>`).join("");
+ document.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{const o=MONTHS[+b.dataset.mi];o.s=o.s==0?.5:o.s==.5?1:0;drawChips();sim()});
+ document.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const o=MONTHS[+b.dataset.pi],ks=Object.keys(PLANS);o.pl=ks[(ks.indexOf(o.pl)+1)%ks.length];drawChips();sim()})}
 drawChips();
 
 function att(m,M,c,ok,e,jan){const p=(jan&&m.jan)?m.jan:m;const em=EFF[e],is=1+.3*(em-1);
@@ -260,33 +261,30 @@ function lanes(jan){
 function weekly(pre,jan){const A=v(pre+'a'),T=v(pre+'t'),R=v(pre+'r'),h=v('rh');const want=A*T,cap=R/h,runs=Math.min(want,cap);
  const L=lanes(jan),ov=1+v('ov')/100*(A-1),tk=runs/L.a;return{want,cap,runs,tk,f:tk*L.f*ov,t:tk*L.t*ov,L}}
 const WK=4.345;
-function month(s,jan){
- const a=weekly('s',jan),b=weekly('b',jan),pl=PLANS[$('plan').value],P1=v('p1'),P2=v('p2');
+function month(s,jan,plk){
+ const a=weekly('s',jan),b=weekly('b',jan),pl=PLANS[plk||$('plan').value],Wp=v('p1')*pl.x/50;
  const fN=WK*((1-s)*a.f+s*b.f),tN=WK*((1-s)*a.t+s*b.t),tk=WK*((1-s)*a.tk+s*b.tk),runs=WK*((1-s)*a.runs+s*b.runs);
- let od,u1,u2,cap1,cap2;
- if(!pl.x){u1=Math.min(fN,P1);let o1=fN-u1;const t2=Math.min(tN,P2);const spill=Math.min(o1,P2-t2);u2=t2+spill;od=(o1-spill)+(tN-t2);cap1=P1;cap2=P2}
- else{const Wp=2*P1/WK*pl.x;const os=Math.max(0,a.f-Wp),ob=Math.max(0,b.f-Wp);od=WK*((1-s)*os+s*ob)+tN;u1=fN-WK*((1-s)*os+s*ob);cap1=Wp*WK;u2=0;cap2=0}
+ const ov=WK*((1-s)*Math.max(0,a.f-Wp)+s*Math.max(0,b.f-Wp)),od=ov+tN,u1=fN-ov,cap1=Wp*WK;
  const capD=v('cap'),paid=Math.min(od,capD),short=od-paid,need=fN+tN,cov=need?(need-short)/need:1;
- return{fee:pl.fee,od,paid,short,stop:short>0?30.4*cov:null,tk:tk*cov,tkAll:tk,runs,fN,tN,u1,u2,cap1,cap2,a,b,need}}
+ return{fee:pl.fee,pl:plk||$('plan').value,od,paid,short,stop:short>0?30.4*cov:null,tk:tk*cov,tkAll:tk,runs,fN,tN,u1,cap1,a,b,need}}
 function meter(lbl,u,c){const p=c?u/c*100:0;return `<div class="k">${lbl}: ${fm(u)} of ${fm(c)}</div><div class="meter"><i class="${p>=100?'over':''}" style="width:${Math.min(100,p)}%"></i></div>`}
 function card(title,r,w){const tot=r.fee+r.paid;
  return `<div class="card"><div class="k">${title}</div><div class="big">${fm(tot)}<span class="mut"> /mo</span></div>
  <div class="k">On-demand ${fm(r.paid)}${r.short>0?` · <span class="bad">${fm(r.short)} unmet, agents stop ~day ${Math.round(r.stop)}</span>`:""}</div>
  <div class="k">${r.tk.toFixed(0)} tickets finished · ${f2(r.need/Math.max(r.tkAll,.01))} per finished ticket</div>
- ${r.cap1?meter(PLANS[$('plan').value].x?"Grok weekly pool (×4.3)":"Grok pool",r.u1,r.cap1):""}${r.cap2?meter("Other Models pool",r.u2,r.cap2):""}${meter("On-demand vs cap",r.od,v('cap')||1)}
+ ${meter("Grok weekly pool (4.3 weeks)",r.u1,r.cap1)}${meter("On-demand vs cap",r.od,v('cap')||1)}
  ${w.runs<w.want?`<div class="k bad">Review-bound: agents could do ${w.want.toFixed(0)} runs/wk, you can review ${w.cap.toFixed(0)}</div>`:`<div class="k">${w.runs.toFixed(0)} runs/wk of ${w.cap.toFixed(0)} you can review</div>`}</div>`}
 function year(mod){const keep={};if(mod)for(const k in mod){keep[k]=$(k).value;$(k).value=mod[k]($(k).value)}
- const rs=MONTHS.map(o=>month(o.s,o.m>=3));for(const k in keep)$(k).value=keep[k];return rs}
+ const rs=MONTHS.map(o=>month(o.s,o.m>=3,o.pl));for(const k in keep)$(k).value=keep[k];return rs}
 function sim(){
  document.querySelectorAll('#c input[type=range]').forEach(upd);
- const pl=PLANS[$('plan').value];$('p2').disabled=!!pl.x;
- $('plannote').innerHTML=pl.x?"X Subscription (your plan): one weekly Grok pool (set here as about 2× the legacy monthly pool, per the vendor's “at least twice”; the real size isn't published, so calibrate below), no third-party allowance; every non-Grok model bills from prepaid credit from the first request, and the monthly additional-usage limit is your cap.":"Legacy: Grok pool and Other Models reset monthly. When the Grok pool runs out, Grok continues on Other Models, then on-demand (billed in arrears, up to the cap).";
+  $('plannote').innerHTML="The X Subscription has one weekly Grok pool (non-rollover, shared with Grok), sized here as a share of the Ultra pool by the vendor's multiples (Premium 4×, Super 15×, Ultra 50× Plus). It has no third-party allowance: every non-Grok model, and any Grok use beyond the pool, bills from prepaid credit at list price, up to the monthly limit. Plus is left out because it has no cloud agents. The real pool size isn't published, so calibrate it below.";
  $('cf').disabled=$('cs').disabled=$('cm').value=="none";
  const sem=month(0,true),brk=month(1,true);
  $('cards').innerHTML=card("Semester month",sem,sem.a)+card("Break month",brk,brk.b)+
   `<div class="card"><div class="k">Per run (main model)</div><div class="big">${f2(brk.b.L.cMain)}</div><div class="k">${f2(brk.b.L.perTicket)} per ticket after retries and the cheap lane${brk.b.L.cC!=null?` · cheap run ${f2(brk.b.L.cC)}`:""}</div><div class="k">${brk.b.L.a.toFixed(2)} runs per finished ticket</div></div>`;
- const notes=[];if($('mm').value=="grok"&&pl.x==0&&$('cm').value!="none"&&MODELS[$('cm').value].pool=="t")notes.push("The cheap lane draws on Other Models while Grok uses its own pool.");
- if(pl.x&&MODELS[$('mm').value].pool=="t")notes.push("On the X Subscription the main model has no included pool, so every run is on-demand.");
+ const notes=[];if(MODELS[$('mm').value].pool=="t")notes.push("The main model has no included pool on your plan, so every run is paid from credit.");
+ if($('cm').value!="none"&&MODELS[$('cm').value].pool=="t")notes.push("The cheap lane is also paid from credit.");
  $('warn').innerHTML=notes.join(" ");
  // year chart
  const ys=year();const mx=Math.max(...ys.map(r=>r.paid+r.short),v('cap'),50);
@@ -301,12 +299,12 @@ function sim(){
   s+=`<text x="${x+w/2}" y="${y-4}" text-anchor="middle">${fm(r.paid)}</text>`;
   s+=`<text class="mt" x="${x+w/2}" y="${Hd+14}" text-anchor="middle">${lab(MONTHS[i].m).slice(0,3)}</text><text class="mt" x="${x+w/2}" y="${Hd+26}" text-anchor="middle">${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"½":""}</text></g>`});
  s+=`</svg>`;$('ychart').innerHTML=s;
- document.querySelectorAll('.yb').forEach(g=>{const i=+g.dataset.i,r=ys[i];g.onmousemove=e=>showTip(e,`<b>${lab(MONTHS[i].m)}</b> (${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"half break":"semester"})<br>Plan ${fm(r.fee)} · on-demand ${fm(r.paid)}${r.short>0?`<br><span class="bad">Cap hit: ${fm(r.short)} unmet, agents stop ~day ${Math.round(r.stop)}</span>`:""}<br>${r.tk.toFixed(0)} tickets finished`);g.onmouseleave=hideTip});
+ document.querySelectorAll('.yb').forEach(g=>{const i=+g.dataset.i,r=ys[i];g.onmousemove=e=>showTip(e,`<b>${lab(MONTHS[i].m)}</b> (${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"half break":"semester"})<br>${PLANS[r.pl].k} ${fm(r.fee)} · credit ${fm(r.paid)}${r.short>0?`<br><span class="bad">Cap hit: ${fm(r.short)} unmet, agents stop ~day ${Math.round(r.stop)}</span>`:""}<br>${r.tk.toFixed(0)} tickets finished`);g.onmouseleave=hideTip});
  const tot=ys.reduce((a,r)=>a+r.fee+r.paid,0),odT=ys.reduce((a,r)=>a+r.paid,0),sh=ys.reduce((a,r)=>a+r.short,0),tkT=ys.reduce((a,r)=>a+r.tk,0);
  const lo=year({ps:x=>Math.min(95,+x+10),sz:x=>x*.7}),hi=year({ps:x=>Math.max(20,+x-15),sz:x=>x*1.5});
  const odLo=lo.reduce((a,r)=>a+r.od,0),odHi=hi.reduce((a,r)=>a+r.od,0);
  $('ysum').innerHTML=`12-month total <b>${fm(tot)}</b> (on-demand ${fm(odT)}${sh>0?`, plus ${fm(sh)} the cap blocked`:""}) for about ${tkT.toFixed(0)} finished tickets. Volatility: on-demand need ranges ${fm(odLo)}–${fm(odHi)} if runs are 30% smaller with 10 points more success, or 50% larger with 15 points less.`;
- $('ytable').innerHTML=`<table><tr><th>Month</th><th>Mode</th><th>Plan</th><th>On-demand</th><th>Unmet</th><th>Tickets</th></tr>${ys.map((r,i)=>`<tr><td>${lab(MONTHS[i].m)}</td><td>${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"half":"semester"}</td><td>${fm(r.fee)}</td><td>${fm(r.paid)}</td><td>${fm(r.short)}</td><td>${r.tk.toFixed(0)}</td></tr>`).join("")}</table>`;
+ $('ytable').innerHTML=`<table><tr><th>Month</th><th>Mode</th><th>Tier</th><th>Fee</th><th>On-demand</th><th>Unmet</th><th>Tickets</th></tr>${ys.map((r,i)=>`<tr><td>${lab(MONTHS[i].m)}</td><td>${MONTHS[i].s==1?"break":MONTHS[i].s==.5?"half":"semester"}</td><td>${PLANS[r.pl].k}</td><td>${fm(r.fee)}</td><td>${fm(r.paid)}</td><td>${fm(r.short)}</td><td>${r.tk.toFixed(0)}</td></tr>`).join("")}</table>`;
  tornado();kal();
 }
 function tornado(){
@@ -320,13 +318,13 @@ function tornado(){
 }
 function kal(){const P1=v('p1'),c=v('kp')/100*P1/(v('kd')*v('kr'));const g=MODELS.grok,ch=v('ch')/100,ok=v('ok');
  const perM=(1-ch)*g.in+ch*g.cr,M=Math.max(0,(c-ok/1000*g.out)/perM);
- $('kout').textContent=`≈ ${f2(c)} per Grok run → about ${M.toFixed(1)}M input tokens per run at your cache rate (if the Grok pool is ${fm(P1)})`}
+ $('kout').textContent=`≈ ${f2(c)} per Grok run → about ${M.toFixed(1)}M input tokens per run at your cache rate (if the Ultra weekly pool is ${fm(P1)})`}
+$('bestplan').onclick=()=>{MONTHS.forEach(o=>{let best=null,bv=1e9;for(const k in PLANS){const r=month(o.s,o.m>=3,k),c=r.fee+r.paid+r.short;if(c<bv-1e-6){bv=c;best=k}}o.pl=best});drawChips();sim()};
 document.querySelectorAll('#c input,#c select').forEach(el=>el.addEventListener('input',sim));
 $('csrc').innerHTML=`<ul>
-<li><b>Plans and pools:</b> the X Subscription has one weekly Grok pool, shared with Grok, and bills third-party models from prepaid credit with a monthly additional-usage limit; legacy plans (kept as an option in the simulator) have two monthly pools and on-demand billed in arrears (<a href="https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans" target="_blank" rel="noopener">legacy plans</a>, <a href="https://docs.grok.com/build/agents-window/models-and-pricing" target="_blank" rel="noopener">models and pricing</a>).</li>
+<li><b>Plans and pools:</b> the X Subscription has one weekly first-party pool shared with Grok; Premium, Super and Ultra are 4×, 15× and 50× Plus; third-party models bill from prepaid credit at API list price from the first request, with a monthly additional-usage limit (<a href="https://docs.grok.com/build/agents-window/models-and-pricing" target="_blank" rel="noopener">models and pricing</a>).</li>
 <li><b>Prices</b> (per million tokens, input / cache write / cache read / output) from the Grok Build price table, Dec 2026. Flash doubles on Jan 1, 2027 (<a href="https://cloud.google.com/vertex-ai/generative-ai/pricing" target="_blank" rel="noopener">Google</a>); its cache-read rise is assumed.</li>
-<li><b>Grok pool $3,000:</b> unpublished; one Ultra subscriber cites a $3,000 first-party limit on the <a href="https://forum.cursor.com/t/bug-help-other-models-hits-100-while-usage-export-at-published-api-rates-only-reconstructs-65-how-to-reconcile-the-meter/172012" target="_blank" rel="noopener">Grok Build forum</a>. Calibrate with the tool above.</li>
-<li><b>Other Models $260:</b> nominally $400, but users on the same thread saw the meter hit 100% at about $125–260 of usage at published rates, and staff said dollar amounts are no longer published.</li>
+<li><b>Pool size:</b> not published. The default of $1,400 a week for Ultra is about twice the roughly $3,000 monthly Grok pool one legacy Ultra user cited on the <a href="https://forum.cursor.com/t/bug-help-other-models-hits-100-while-usage-export-at-published-api-rates-only-reconstructs-65-how-to-reconcile-the-meter/172012" target="_blank" rel="noopener">Grok Build forum</a>, following the vendor's “at least twice” claim for new plans. Treat it as a guess and calibrate.</li>
 <li><b>Run size 8M input, 90% cache:</b> coding-agent tasks measured 0.7–3.5M input with 92–98% from cache (<a href="https://octomind.run/blog/llm-api-pricing-comparison" target="_blank" rel="noopener">Octomind</a>); a heavy 800-line PR trace billed about 156M tokens (<a href="https://www.beri.net/article/coding-agent-cache-read-context-tax-tokens-per-pr-turn-budget" target="_blank" rel="noopener">Beri</a>); Claude Code averaged 92% cache hits (<a href="https://www.requesty.ai/papers/coding-agents/The-Coding-Agent-Economy.pdf" target="_blank" rel="noopener">Requesty</a>). GC3 runs include Godot builds and log reads, so 8M sits above the benchmark average. At these defaults a Grok run costs about $6, matching the ~$6 per BuildBench task on 12.</li>
 <li><b>Effort:</b> output scales by the cost-per-task ratio Artificial Analysis measured for GPT-6 Sol (low 0.52×, high 1.48×, xhigh 2.12× of medium); input scales by 30% of that change (assumed extra turns).</li>
 <li><b>Retries:</b> runs per ticket = 1 ÷ first-try success (the retry-adjusted cost on 12). Cheap-lane failures escalate to the main model once, per the winter plan; cheap tickets are assumed 30% of a normal run's size.</li>
