@@ -76,7 +76,7 @@ svg .mt{fill:var(--mut)}
 <section class="panel on" id="t"><h2>Version timeline (estimate)</h2>
 <div class="row"><label for="slip">Shift every date by <b id="slipv">0</b> months</label><input id="slip" type="range" min="-8" max="12" step="1" value="0"></div>
 <div class="row"><span>Show:</span><button data-r="mid" aria-pressed="true">Central</button><button data-r="lo" aria-pressed="false">Earliest</button><button data-r="hi" aria-pressed="false">Latest</button></div>
-<div id="tl"></div><div class="mut">Red line = May 2028 hard ceiling. Estimated dates only (updated Dec 2026). Axis starts Oct 2026. The MVP estimator and Scope tabs let you change the assumptions.</div></section>
+<div id="tl"></div><div class="mut">Red line = May 2028 hard ceiling. Estimated dates only (updated Dec 9, 2026). Axis starts Oct 2026. The MVP estimator and Scope tabs let you change the assumptions.</div></section>
 
 <!-- MVP ESTIMATOR -->
 <section class="panel" id="e"><h2>MVP estimator</h2>
@@ -151,12 +151,12 @@ $('slip').oninput=tl;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=
 
 /* ---------- MVP ESTIMATOR ---------- */
 const ITEMS=[
-["Bots decent in 2D (momentum in progress)",2,5,"judgment"],
+["Bots decent in 2D (Hill rush landed dark Dec 8; spawn hop, team balance, defaults and turret play still open)",1.5,4,"judgment"],
 ["Map fix and overhaul (drawbridge, depth, road grid, instancing, nav rebake)",6,12,"bundle"],
 ["Bot abilities, one at a time",3,6,"judgment"],
 ["Grapple",2,4,"bounded"],
 ["Thrust bug",1,4,"unknown"],
-["Arms rig and slam clips",2,3,"bounded"],
+["Arms integration (Bugrimov arms bought) and slam clips",2,3,"bounded"],
 ["Animation, invisible bots, point-blank",2,3,"bounded"],
 ["Performance gate (freezes, 30 FPS, load time)",2,4,"bounded"],
 ["Wall-run fuel",1,1,"bounded"],
